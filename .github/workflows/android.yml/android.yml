@@ -1,0 +1,39 @@
+name: Build Sabbir AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q SabbirAI_Phone_Build_Project.zip -d project
+          cp -r project/. .
+
+      - name: Build APK
+        run: |
+          gradle --version || true
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SabbirAI-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
